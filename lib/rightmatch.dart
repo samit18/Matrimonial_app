@@ -212,10 +212,10 @@ class _RightMatchScreenState extends State<RightMatchScreen> {
         body: Stack(
           children: [
 
-            // ── 1. SAME COUPLE PHOTO (rectangle_15.png) ──────────────────
+            // ── 1. BACKGROUND PHOTO (second2.jpg) ──────────────────
             Positioned.fill(
               child: Image.asset(
-                'assets/rectangle_15.png',
+                'assets/second2.jpg',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(color: Colors.black),
               ),

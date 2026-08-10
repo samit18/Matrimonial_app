@@ -60,6 +60,35 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
   Set<String> _selectedCommunity = {}; // empty => "Open to all"
   Set<String> _selectedMotherTongue = {}; // empty => "Open to all"
 
+  // ── ADDED: dynamic count of active filters, drives the header badge ────
+  int get _activeFilterCount {
+    int count = 0;
+    if (_ageRange != null) count++;
+    if (_heightRange != null) count++;
+    if (_selectedReligion.isNotEmpty) count++;
+    if (_selectedCommunity.isNotEmpty) count++;
+    if (_selectedMotherTongue.isNotEmpty) count++;
+    return count;
+  }
+
+  // ── ADDED: clear every filter back to defaults ──────────────────────
+  void _onResetAll() {
+    setState(() {
+      _ageRange = null;
+      _heightRange = null;
+      _selectedReligion = {};
+      _selectedCommunity = {};
+      _selectedMotherTongue = {};
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('All filters reset'),
+        backgroundColor: Color(0xFF3E0528),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   // ── Header handlers ────────────────────────────────────────────────
   void _onBack() {
     if (Navigator.canPop(context)) {
@@ -616,21 +645,137 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
                                       ),
                                     ),
                                   ),
+                                  // ── ADDED: live active-filter count badge
+                                  if (_activeFilterCount > 0) ...[
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 7,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        gradient: const LinearGradient(
+                                          colors: [
+                                            Color(0xFF3E0528),
+                                            Color(0xFF9C0864),
+                                          ],
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        '$_activeFilterCount',
+                                        style: const TextStyle(
+                                          fontSize: 10.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
+                            // ── ADDED: animated Edit/Done pill button ──
                             GestureDetector(
                               onTap: _onEditOrDone,
                               behavior: HitTestBehavior.opaque,
-                              child: Text(
-                                _isEditing ? 'Done' : 'Edit',
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2B2B2B),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeOut,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  gradient: _isEditing
+                                      ? const LinearGradient(
+                                          colors: [
+                                            Color(0xFF3E0528),
+                                            Color(0xFF9C0864),
+                                          ],
+                                        )
+                                      : null,
+                                  color: _isEditing
+                                      ? null
+                                      : const Color(0xFF9C0864)
+                                          .withOpacity(0.08),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: AnimatedSwitcher(
+                                  duration:
+                                      const Duration(milliseconds: 200),
+                                  child: Row(
+                                    key: ValueKey(_isEditing),
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _isEditing
+                                            ? Icons.check_rounded
+                                            : Icons.tune_rounded,
+                                        size: 14,
+                                        color: _isEditing
+                                            ? Colors.white
+                                            : const Color(0xFF9C0864),
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        _isEditing ? 'Done' : 'Edit',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: _isEditing
+                                              ? Colors.white
+                                              : const Color(0xFF9C0864),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+
+                      // ── ADDED: helper strip — mode hint + reset action ──
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _isEditing
+                                  ? Icons.touch_app_rounded
+                                  : Icons.info_outline_rounded,
+                              size: 13,
+                              color: const Color(0xFF9A9A9A),
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                _isEditing
+                                    ? 'Tap any filter below to change it'
+                                    : 'Tap Edit to customize your matches',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF9A9A9A),
+                                ),
+                              ),
+                            ),
+                            if (_isEditing && _activeFilterCount > 0)
+                              GestureDetector(
+                                onTap: _onResetAll,
+                                behavior: HitTestBehavior.opaque,
+                                child: const Text(
+                                  'Reset all',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF9C0864),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -639,16 +784,23 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
                       _FilterRow(
                         label: 'Age',
                         value: _ageValueText,
+                        icon: Icons.cake_outlined,
+                        isEditing: _isEditing,
                         onTap: () => _guardedTap(_openAgePicker),
                       ),
                       _FilterRow(
                         label: 'Height',
                         value: _heightValueText,
+                        icon: Icons.height_rounded,
+                        isEditing: _isEditing,
                         onTap: () => _guardedTap(_openHeightPicker),
                       ),
                       _FilterRow(
                         label: 'Religion',
                         value: _religionValueText,
+                        icon: Icons.diversity_3_rounded,
+                        isEditing: _isEditing,
+                        chips: _selectedReligion.toList(),
                         onTap: () => _guardedTap(() {
                           _openMultiSelectPicker(
                             title: 'Religion',
@@ -663,6 +815,9 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
                       _FilterRow(
                         label: 'Community',
                         value: _communityValueText,
+                        icon: Icons.groups_2_rounded,
+                        isEditing: _isEditing,
+                        chips: _selectedCommunity.toList(),
                         onTap: () => _guardedTap(() {
                           _openMultiSelectPicker(
                             title: 'Community',
@@ -677,6 +832,9 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
                       _FilterRow(
                         label: 'Mother Tongue',
                         value: _motherTongueValueText,
+                        icon: Icons.translate_rounded,
+                        isEditing: _isEditing,
+                        chips: _selectedMotherTongue.toList(),
                         onTap: () => _guardedTap(() {
                           _openMultiSelectPicker(
                             title: 'Mother Tongue',
@@ -707,60 +865,173 @@ class _ContactFilterScreenState extends State<ContactFilterScreen> {
   }
 }
 
-// ── Single filter row (label left, value right, thin divider below) ───────
+// ── Single filter row — card style, icon, chip tags, tap ripple ───────────
 class _FilterRow extends StatelessWidget {
   final String label;
   final String value;
   final VoidCallback onTap;
   final bool showDivider;
+  // ── ADDED: icon per filter + editing state + optional chip tags ────────
+  final IconData icon;
+  final bool isEditing;
+  final List<String>? chips;
 
   const _FilterRow({
     required this.label,
     required this.value,
     required this.onTap,
+    required this.icon,
+    required this.isEditing,
+    this.chips,
     this.showDivider = true,
   });
 
+  bool get _isActive => value != '-' && value != 'Open to all';
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: showDivider
-            ? const BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFEDEDED), width: 1),
-                ),
-              )
-            : null,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF2B2B2B),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          splashColor: const Color(0xFF9C0864).withOpacity(0.06),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            decoration: BoxDecoration(
+              color: _isActive
+                  ? const Color(0xFF9C0864).withOpacity(0.045)
+                  : const Color(0xFFF8F8FA),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: _isActive
+                    ? const Color(0xFF9C0864).withOpacity(0.25)
+                    : Colors.transparent,
+                width: 1.1,
               ),
             ),
-            Flexible(
-              child: Text(
-                value,
-                textAlign: TextAlign.right,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: value == '-'
-                      ? const Color(0xFF9A9A9A)
-                      : const Color(0xFF9C0864),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: _isActive
+                        ? const LinearGradient(
+                            colors: [
+                              Color(0xFF3E0528),
+                              Color(0xFF9C0864),
+                            ],
+                          )
+                        : null,
+                    color: _isActive ? null : Colors.white,
+                    border: _isActive
+                        ? null
+                        : Border.all(color: const Color(0xFFE4E4E8)),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    icon,
+                    size: 17,
+                    color: _isActive ? Colors.white : const Color(0xFF9C0864),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2B2B2B),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      // ── ADDED: chip tags for multi-select filters ──────
+                      if (chips != null && chips!.isNotEmpty)
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            ...chips!.take(3).map(
+                                  (c) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF9C0864)
+                                          .withOpacity(0.1),
+                                      borderRadius:
+                                          BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      c,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF9C0864),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            if (chips!.length > 3)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 3,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFEDEDED),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  '+${chips!.length - 3} more',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF6A6A6A),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        )
+                      else
+                        Text(
+                          value,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: _isActive
+                                ? const Color(0xFF9C0864)
+                                : const Color(0xFF9A9A9A),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(
+                  isEditing
+                      ? Icons.chevron_right_rounded
+                      : Icons.lock_outline_rounded,
+                  size: isEditing ? 20 : 14,
+                  color: isEditing
+                      ? const Color(0xFF9C0864)
+                      : const Color(0xFFC9C9C9),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

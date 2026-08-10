@@ -26,6 +26,8 @@ import 'TFM_premium.dart'; // NEW: for TFM Premium plan route
 import 'account_setting.dart'; // NEW: for Account Settings route
 import 'contact_filter.dart'; // NEW: for Contact Filter route
 import 'Privacy_option.dart'; // NEW: for Privacy Option route
+import 'search_screen.dart'; // NEW: for Search route (bottom nav)
+import 'inbox_screen.dart'; // NEW: for Inbox route (bottom nav)
 
 void main() {
   runApp(const MyApp());
@@ -67,6 +69,8 @@ class MyApp extends StatelessWidget {
         '/accountsetting': (context) => const AccountSettingScreen(), // NEW: Account Settings route
         '/contactfilter': (context) => const ContactFilterScreen(), // NEW: Contact Filter route
         '/privacyoption': (context) => const PrivacyOptionScreen(), // NEW: Privacy Option route
+        '/search': (context) => const SearchScreen(), // NEW: Search route (bottom nav)
+        '/inbox': (context) => const InboxScreen(), // NEW: Inbox route (bottom nav)
       },
     );
   }
@@ -92,11 +96,98 @@ class OnboardingScreen extends StatelessWidget {
           children: [
 
             // ── 1. COUPLE PHOTO — full screen background ─────────────────
+            // CHANGED: rectangle_15.png was black at the top, replaced with
+            // first.jpg as requested.
             Positioned.fill(
               child: Image.asset(
-                'assets/rectangle_15.png',
+                'assets/first.jpg',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: Colors.black),
+                errorBuilder: (_, __, ___) => Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF3E0528),
+                        Color(0xFF9C0864),
+                      ],
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.favorite_rounded,
+                    size: 90,
+                    color: Colors.white.withOpacity(0.14),
+                  ),
+                ),
+              ),
+            ),
+
+            // ── ADDED: soft gradient scrim so the photo blends smoothly
+            // into the white card below instead of a hard cut — this is
+            // what gives the "premium" catchy look instead of a flat image.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.black.withOpacity(0.25),
+                      Colors.transparent,
+                      Colors.transparent,
+                      Colors.black.withOpacity(0.55),
+                    ],
+                    stops: const [0.0, 0.25, 0.55, 1.0],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+            ),
+
+            // ── ADDED: small branded badge floating near the top, so the
+            // upper area reads as designed rather than empty/black.
+            Positioned(
+              top: 18,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.16),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.35),
+                        width: 1,
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.favorite_rounded,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'TRUE FRIEND MATRIMONY',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
 
@@ -178,20 +269,43 @@ class OnboardingScreen extends StatelessWidget {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              // ── ADDED: subtle gradient + shadow so the
+                              // CTA pops instead of looking like a flat
+                              // outline button.
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFF3E0528),
+                                  Color(0xFF9C0864),
+                                ],
+                              ),
                               borderRadius: BorderRadius.circular(40),
-                              border: Border.all(
-                                color: AppColors.accent,
-                                width: 1.4,
-                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF9C0864)
+                                      .withOpacity(0.35),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
                             ),
-                            child: const Text(
-                              'Get Started',
-                              style: TextStyle(
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Text(
+                                  'Get Started',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                SizedBox(width: 6),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ],
                             ),
                           ),
                         ),

@@ -119,7 +119,10 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFFAFAFA),
+        // Prevents keyboard / small-screen height changes from pushing
+        // the bottom nav into overflow.
+        resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: Column(
             children: [
@@ -137,53 +140,61 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Image.asset(
-                      'assets/Group 867.png',
-                      height: 34,
-                      errorBuilder: (_, __, ___) => Row(
-                        children: [
-                          Image.asset(
-                            'assets/group_8.png',
-                            width: 30,
-                            height: 30,
-                            errorBuilder: (_, __, ___) =>
-                                const SizedBox(width: 30, height: 30),
-                          ),
-                          const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ShaderMask(
-                                blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                  colors: [
-                                    Color(0xFF4A1830),
-                                    Color(0xFF9C0864),
-                                  ],
-                                ).createShader(bounds),
-                                child: const Text(
-                                  'TRUE FRIEND',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                    letterSpacing: 0.3,
+                    Flexible(
+                      child: Image.asset(
+                        'assets/Group 867.png',
+                        height: 34,
+                        errorBuilder: (_, __, ___) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/group_8.png',
+                              width: 30,
+                              height: 30,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox(width: 30, height: 30),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ShaderMask(
+                                    blendMode: BlendMode.srcIn,
+                                    shaderCallback: (bounds) =>
+                                        const LinearGradient(
+                                      colors: [
+                                        Color(0xFF4A1830),
+                                        Color(0xFF9C0864),
+                                      ],
+                                    ).createShader(bounds),
+                                    child: const Text(
+                                      'TRUE FRIEND',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const Text(
+                                    'MATRIMONY',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF9C0864),
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const Text(
-                                'MATRIMONY',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF9C0864),
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const Spacer(),
@@ -225,12 +236,15 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
-                      'My Orders',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2B2B2B),
+                    const Expanded(
+                      child: Text(
+                        'My Orders',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2B2B2B),
+                        ),
                       ),
                     ),
                   ],
@@ -240,31 +254,165 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
               // ── Scrollable content ─────────────────────────────────────
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // ── Order summary card ─────────────────────────────
+                      // NEW: subtle maroon-pink gradient header strip +
+                      // receipt icon so this card reads as a real order
+                      // summary, not a plain list of rows.
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF7F1EC),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF9C0864).withOpacity(0.08),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
                         child: Column(
                           children: [
-                            _SummaryRow(
-                                label: 'order', value: _order['orderId']!),
-                            const SizedBox(height: 14),
-                            _SummaryRow(
-                                label: 'Paid Amount',
-                                value: _order['paidAmount']!),
-                            const SizedBox(height: 14),
-                            _SummaryRow(
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(16),
+                                  topRight: Radius.circular(16),
+                                ),
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFF3E0528),
+                                    Color(0xFF9C0864),
+                                  ],
+                                  begin: Alignment.centerLeft,
+                                  end: Alignment.centerRight,
+                                ),
+                              ),
+                              child: Row(
+                                children: const [
+                                  Icon(Icons.receipt_long,
+                                      color: Colors.white, size: 18),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Order Summary',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                              child: Column(
+                                children: [
+                                  _SummaryRow(
+                                      label: 'order',
+                                      value: _order['orderId']!),
+                                  const SizedBox(height: 14),
+                                  _SummaryRow(
+                                      label: 'Paid Amount',
+                                      value: _order['paidAmount']!),
+                                  const SizedBox(height: 14),
+                                  _SummaryRow(
+                                      label: 'Mode of Payment',
+                                      value: _order['paymentMode']!),
+                                  const SizedBox(height: 14),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      const Text(
+                                        'Status',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          color: Color(0xFF8A7A6E),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                      _StatusBadge(label: _order['status']!),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _SummaryRow(
+                                      label: 'Date', value: _order['date']!),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+                      // ── Plan detail card ────────────────────────────────
+                      // NEW: wrapped plan-detail rows + discount/coupon +
+                      // total-payable in a white elevated card so the page
+                      // has clear visual sections instead of a flat list.
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: const Color(0xFFEDEDED),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.04),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: const [
+                                Icon(Icons.workspace_premium_outlined,
+                                    color: Color(0xFF9C0864), size: 17),
+                                SizedBox(width: 7),
+                                Text(
+                                  'Plan Details',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF2B2B2B),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+
+                            _DetailRow(
+                                label: 'Plan Id', value: _order['planId']!),
+                            const SizedBox(height: 16),
+                            _DetailRow(
+                                label: 'Name', value: _order['planName']!),
+                            const SizedBox(height: 16),
+                            _DetailRow(
+                                label: 'Plan Amount',
+                                value: _order['planAmount']!),
+                            const SizedBox(height: 16),
+                            _DetailRow(
                                 label: 'Mode of Payment',
-                                value: _order['paymentMode']!),
-                            const SizedBox(height: 14),
+                                value: _order['planPaymentMode']!),
+                            const SizedBox(height: 16),
                             Row(
                               mainAxisAlignment:
                                   MainAxisAlignment.spaceBetween,
@@ -272,109 +420,115 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
                                 const Text(
                                   'Status',
                                   style: TextStyle(
-                                    fontSize: 13.5,
-                                    color: Color(0xFF8A7A6E),
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF2B2B2B),
                                   ),
                                 ),
-                                _StatusBadge(label: _order['status']!),
+                                _StatusBadge(label: _order['planStatus']!),
                               ],
                             ),
+                            const SizedBox(height: 16),
+                            _DetailRow(
+                                label: 'Dote', value: _order['planDate']!),
+                            const SizedBox(height: 18),
+
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: Color(0xFFE5E5E5),
+                            ),
                             const SizedBox(height: 14),
-                            _SummaryRow(
-                                label: 'Date', value: _order['date']!),
+
+                            // ── Discount / Coupon rows ──────────────────
+                            _PlainRow(
+                                label: 'Discount (if any)',
+                                value: _order['discount']!),
+                            const SizedBox(height: 8),
+                            _PlainRow(
+                                label: 'Coupon (if any)',
+                                value: _order['coupon']!),
+                            const SizedBox(height: 14),
+
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: Color(0xFFE5E5E5),
+                            ),
+                            const SizedBox(height: 14),
+
+                            // ── Total Payable — highlighted pill ────────
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFDF1F8),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color:
+                                      const Color(0xFF9C0864).withOpacity(0.2),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Total Payable',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF2B2B2B),
+                                    ),
+                                  ),
+                                  Text(
+                                    '₹${_order['totalPayable']!}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF9C0864),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 20),
-
-                      // ── Plan detail rows ────────────────────────────────
-                      _DetailRow(label: 'Plan Id', value: _order['planId']!),
-                      const SizedBox(height: 16),
-                      _DetailRow(label: 'Name', value: _order['planName']!),
-                      const SizedBox(height: 16),
-                      _DetailRow(
-                          label: 'Plan Amount',
-                          value: _order['planAmount']!),
-                      const SizedBox(height: 16),
-                      _DetailRow(
-                          label: 'Mode of Payment',
-                          value: _order['planPaymentMode']!),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Status',
-                            style: TextStyle(
-                              fontSize: 14.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF2B2B2B),
-                            ),
-                          ),
-                          _StatusBadge(label: _order['planStatus']!),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      _DetailRow(label: 'Dote', value: _order['planDate']!),
-                      const SizedBox(height: 18),
-
-                      const Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: Color(0xFFE5E5E5),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // ── Discount / Coupon rows ──────────────────────────
-                      _PlainRow(
-                          label: 'Discount (if any)',
-                          value: _order['discount']!),
-                      const SizedBox(height: 8),
-                      _PlainRow(
-                          label: 'Coupon (if any)',
-                          value: _order['coupon']!),
-                      const SizedBox(height: 14),
-
-                      const Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: Color(0xFFE5E5E5),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // ── Total Payable ───────────────────────────────────
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Total Payable',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF2B2B2B),
-                            ),
-                          ),
-                          Text(
-                            _order['totalPayable']!,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF2B2B2B),
-                            ),
-                          ),
-                        ],
                       ),
                       const SizedBox(height: 14),
 
                       // ── Footer note ──────────────────────────────────────
-                      const Text(
-                        'Note: Orders marked as pending are still awaiting '
-                        'the payment.',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          color: Color(0xFFB7AFA9),
-                          height: 1.4,
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF7F7F7),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Icon(Icons.info_outline,
+                                size: 13, color: Color(0xFFB7AFA9)),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Note: Orders marked as pending are still awaiting '
+                                'the payment.',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: Color(0xFFB7AFA9),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -510,14 +664,35 @@ class _StatusBadge extends StatelessWidget {
             ? const Color(0xFF3FB35B)
             : const Color(0xFFE0A93F),
         borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: (isSuccess
+                    ? const Color(0xFF3FB35B)
+                    : const Color(0xFFE0A93F))
+                .withOpacity(0.3),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isSuccess ? Icons.check_circle : Icons.access_time,
+            size: 12,
+            color: Colors.white,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -547,55 +722,72 @@ class _BottomNavBar extends StatelessWidget {
           fit: BoxFit.cover,
         ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(_items.length, (index) {
-          final item = _items[index];
-          final isSelected = index == selectedIndex;
-          return GestureDetector(
-            onTap: () => onTap(index),
-            behavior: HitTestBehavior.opaque,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: isSelected
-                        ? const LinearGradient(
-                            colors: [
-                              Color(0xFF3E0528),
-                              Color(0xFF9C0864),
-                            ],
-                          )
-                        : null,
-                    color: isSelected ? null : Colors.transparent,
-                  ),
-                  child: Icon(
-                    item.icon,
-                    size: 20,
-                    color:
-                        isSelected ? Colors.white : const Color(0xFF9C0864),
-                  ),
+      // Fixed, slightly reduced height + tighter padding so the icon +
+      // label combo never exceeds the available vertical space (this was
+      // the source of the "BOTTOM OVERFLOWED BY x PIXELS" error).
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: List.generate(_items.length, (index) {
+            final item = _items[index];
+            final isSelected = index == selectedIndex;
+            return Expanded(
+              child: GestureDetector(
+                onTap: () => onTap(index),
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [
+                                  Color(0xFF3E0528),
+                                  Color(0xFF9C0864),
+                                ],
+                              )
+                            : null,
+                        color: isSelected ? null : Colors.transparent,
+                      ),
+                      child: Icon(
+                        item.icon,
+                        size: 19,
+                        color: isSelected
+                            ? Colors.white
+                            : const Color(0xFF9C0864),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? const Color(0xFF7A1854)
+                              : const Color(0xFF999999),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight:
-                        isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? const Color(0xFF7A1854)
-                        : const Color(0xFF999999),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
+              ),
+            );
+          }),
+        ),
       ),
     );
   }

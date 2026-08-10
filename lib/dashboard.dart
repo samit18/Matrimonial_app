@@ -11,6 +11,8 @@ import 'photo_viewer.dart';
 import 'my_profile.dart'; // NEW: for My Profile navigation
 import 'renew.dart'; // NEW: for Renew Plan navigation
 import 'account_setting.dart'; // NEW: for Account Settings navigation
+import 'search_screen.dart'; // NEW: for bottom-nav Search tab
+import 'inbox_screen.dart'; // NEW: for bottom-nav Inbox tab
 
 // ============================================================================
 // DashboardScreen — exact pixel copy of the design screenshot
@@ -38,34 +40,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _memberId = '12334';
   String _planName = 'Free Plan';
 
-  // ── Sample match data (replace with real API data later) ────────────────
+  // ── My Matches — regular, everyday suggested profiles ───────────────────
+  // UPDATED: previously this and _premiumMatches both used the same
+  // "KEVIN" name + frame_133/134 images repeated, so both sections looked
+  // identical. Now each card has its own distinct name/age/details/location
+  // so the section looks properly generated instead of duplicated dummy data.
   final List<Map<String, String>> _myMatches = [
     {
-      'name': 'KEVIN',
+      'name': 'ARJUN KUMAR',
       'image': 'assets/frame_133.png',
-      'details': '5\'3" • 39 yr • Christian • Tamil',
-      'status': 'Never Married • Kanniyakumari •\nTamil Nadu',
+      'details': '5\'9" • 27 yr • Hindu • Tamil',
+      'status': 'Never Married • Coimbatore •\nTamil Nadu',
     },
     {
-      'name': 'KEVIN',
+      'name': 'DEEPIKA RAJ',
       'image': 'assets/frame_134.png',
-      'details': '5\'3" • 39 yr • Christian • Ta...',
-      'status': 'Never Married • Kanniyak...\nTamil Nadu',
+      'details': '5\'4" • 25 yr • Hindu • Telugu',
+      'status': 'Never Married • Vellore •\nTamil Nadu',
+    },
+    {
+      'name': 'MOHAMMED ASIF',
+      'image': 'assets/frame_135.png',
+      'details': '5\'7" • 29 yr • Muslim • Urdu',
+      'status': 'Never Married • Chennai •\nTamil Nadu',
+    },
+    {
+      'name': 'SANDHYA MENON',
+      'image': 'assets/frame_136.png',
+      'details': '5\'3" • 26 yr • Hindu • Malayalam',
+      'status': 'Never Married • Trichy •\nTamil Nadu',
     },
   ];
 
+  // ── Premium Matches — curated / paid-tier profiles ──────────────────────
+  // UPDATED: a completely separate pool of names, images, and details from
+  // _myMatches above, so scrolling between the two sections actually feels
+  // like two different groups of people instead of a mirrored copy.
   final List<Map<String, String>> _premiumMatches = [
     {
-      'name': 'KEVIN',
-      'image': 'assets/frame_133.png',
-      'details': '5\'3" • 39 yr • Christian • Tamil',
-      'status': 'Never Married • Kanniyakumari •\nTamil Nadu',
+      'name': 'ROHIT VARDHAN',
+      'image': 'assets/frame_137.png',
+      'details': '6\'0" • 31 yr • Christian • English',
+      'status': 'Never Married • Bangalore •\nKarnataka',
     },
     {
-      'name': 'KEVIN',
-      'image': 'assets/frame_134.png',
-      'details': '5\'3" • 39 yr • Christian • Ta...',
-      'status': 'Never Married • Kanniyak...\nTamil Nadu',
+      'name': 'NIVEDHA SHARMA',
+      'image': 'assets/frame_138.png',
+      'details': '5\'5" • 28 yr • Hindu • Hindi',
+      'status': 'Divorced • Hyderabad •\nTelangana',
+    },
+    {
+      'name': 'KARTHIK IYER',
+      'image': 'assets/frame_139.png',
+      'details': '5\'11" • 30 yr • Hindu • Tamil',
+      'status': 'Never Married • Madurai •\nTamil Nadu',
+    },
+    {
+      'name': 'FATIMA KHAN',
+      'image': 'assets/frame_140.png',
+      'details': '5\'2" • 27 yr • Muslim • Urdu',
+      'status': 'Never Married • Bangalore •\nKarnataka',
     },
   ];
 
@@ -171,9 +205,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  // UPDATED: Bottom nav now performs real, dynamic navigation for every
+  // tab instead of a dummy TODO:
+  //   0 Home     -> Dashboard itself (no push needed, already here)
+  //   1 Matches  -> MatchesScreen
+  //   2 Search   -> SearchScreen
+  //   3 Inbox    -> InboxScreen
+  //   4 Settings -> AccountSettingScreen
+  // When the pushed screen is popped, the nav bar resets to Home (index 0)
+  // since Dashboard is the Home screen underneath.
   void _onNavTap(int index) {
     setState(() => _selectedNavIndex = index);
-    // TODO: navigate to respective screen (Home/Matches/Search/Inbox/Settings)
+
+    switch (index) {
+      case 0:
+        // Home — already on Dashboard, nothing further to navigate to.
+        break;
+      case 1:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const MatchesScreen()),
+        ).then((_) {
+          if (mounted) setState(() => _selectedNavIndex = 0);
+        });
+        break;
+      case 2:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const SearchScreen()),
+        ).then((_) {
+          if (mounted) setState(() => _selectedNavIndex = 0);
+        });
+        break;
+      case 3:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const InboxScreen()),
+        ).then((_) {
+          if (mounted) setState(() => _selectedNavIndex = 0);
+        });
+        break;
+      case 4:
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const AccountSettingScreen()),
+        ).then((_) {
+          if (mounted) setState(() => _selectedNavIndex = 0);
+        });
+        break;
+    }
   }
 
   void _onNotificationTap() {
@@ -1002,32 +1082,59 @@ class _SectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF2B2B2B),
-            ),
+          Row(
+            children: [
+              // NEW: small gradient accent bar so each section title pops
+              // a bit more, without altering the surrounding layout.
+              Container(
+                width: 4,
+                height: 16,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(4),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3E0528), Color(0xFF9C0864)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2B2B2B),
+                ),
+              ),
+            ],
           ),
           GestureDetector(
             onTap: onViewAll,
-            child: Row(
-              children: const [
-                Text(
-                  'View All',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Color(0xFF888888),
-                    fontWeight: FontWeight.w500,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFDF1F8),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: const [
+                  Text(
+                    'View All',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF9C0864),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 16,
-                  color: Color(0xFF888888),
-                ),
-              ],
+                  Icon(
+                    Icons.chevron_right,
+                    size: 15,
+                    color: Color(0xFF9C0864),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -1054,18 +1161,53 @@ class _MatchCard extends StatelessWidget {
     this.isPremium = false,
   });
 
+  // NEW: deterministic color derived from the person's name so that when
+  // the real photo asset is missing, every card still gets its own unique
+  // look instead of the same grey "person" icon repeated on every card —
+  // this is what made My Matches and Premium Matches look identical before.
+  Color _colorFromName(String name) {
+    const palette = [
+      Color(0xFF9C0864),
+      Color(0xFF3E0528),
+      Color(0xFFC2185B),
+      Color(0xFF6A1B4D),
+      Color(0xFFAD1457),
+      Color(0xFF7B1E3E),
+    ];
+    final index = name.codeUnits.fold<int>(0, (a, b) => a + b) % palette.length;
+    return palette[index];
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts[0].substring(0, 1).toUpperCase();
+    return (parts[0].substring(0, 1) + parts[1].substring(0, 1)).toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 168,
+      width: 172,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
+        // NEW: premium cards get a warm gold-tinted border, regular
+        // cards keep a soft neutral border — makes the two sections
+        // instantly distinguishable at a glance.
+        border: Border.all(
+          color: isPremium
+              ? const Color(0xFFE8B84B).withOpacity(0.6)
+              : const Color(0xFFF0F0F0),
+          width: isPremium ? 1.4 : 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            color: isPremium
+                ? const Color(0xFFE8B84B).withOpacity(0.18)
+                : Colors.black.withOpacity(0.06),
+            blurRadius: isPremium ? 12 : 8,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1073,26 +1215,134 @@ class _MatchCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(14),
-              topRight: Radius.circular(14),
-            ),
-            child: AspectRatio(
-              aspectRatio: 1.25,
-              child: Image.asset(
-                imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: const Color(0xFFE6E6E6),
-                  child: const Icon(
-                    Icons.person,
-                    size: 40,
-                    color: Color(0xFFAAAAAA),
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(16),
+                  topRight: Radius.circular(16),
+                ),
+                child: AspectRatio(
+                  aspectRatio: 1.25,
+                  child: Image.asset(
+                    imagePath,
+                    fit: BoxFit.cover,
+                    // UPDATED: instead of the same generic grey person
+                    // icon for every missing image, show a colored
+                    // initials tile unique to this person's name.
+                    errorBuilder: (_, __, ___) => Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            _colorFromName(name),
+                            _colorFromName(name).withOpacity(0.75),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _initials(name),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              // NEW: crown badge for premium matches — top-left corner.
+              if (isPremium)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFE8B84B), Color(0xFFC98F1E)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.15),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.workspace_premium,
+                            size: 11, color: Colors.white),
+                        SizedBox(width: 3),
+                        Text(
+                          'PREMIUM',
+                          style: TextStyle(
+                            fontSize: 8,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              // NEW: soft gradient scrim behind the name so text stays
+              // legible over any photo, plus a verified tick next to it.
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 16, 8, 6),
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(0),
+                      topRight: Radius.circular(0),
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0),
+                        Colors.black.withOpacity(0.45),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.verified,
+                        size: 13,
+                        color: Color(0xFF6FD3F7),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
@@ -1100,66 +1350,88 @@ class _MatchCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFB43984),
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.info_outline,
+                        size: 11, color: Color(0xFFB43984)),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        details,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Color(0xFF555555),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  details,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF555555),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  status,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF555555),
-                    height: 1.25,
-                  ),
+                const SizedBox(height: 4),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.location_on_outlined,
+                        size: 11, color: Color(0xFF999999)),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        status,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Color(0xFF777777),
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
-                  height: 32,
-                  child: OutlinedButton(
-                    onPressed: onConnect,
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFCCCCCC)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  height: 34,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(9),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF3E0528), Color(0xFF9C0864)],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
                       ),
-                      padding: EdgeInsets.zero,
                     ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.person_add_alt_outlined,
-                          size: 13,
-                          color: Color(0xFF555555),
+                    child: ElevatedButton(
+                      onPressed: onConnect,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
                         ),
-                        SizedBox(width: 5),
-                        Text(
-                          'Connect Now',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF555555),
-                            fontWeight: FontWeight.w600,
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.person_add_alt_outlined,
+                            size: 13,
+                            color: Colors.white,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 5),
+                          Text(
+                            'Connect Now',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

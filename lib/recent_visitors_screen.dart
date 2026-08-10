@@ -18,8 +18,7 @@ class RecentVisitorsScreen extends StatefulWidget {
 class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
   int _selectedNavIndex = 0; // "Home" tab active on this screen
 
-  // ── Sample visitor data (replace with real API data later) ───────────
-  // 7 avatar assets are cycled across the rows in any order, as requested.
+  // ── Avatar assets — 6 unique images cycled across rows ────────────────
   // NOTE: filenames must match EXACTLY (case + spaces) with pubspec.yaml
   // and the actual files inside /assets — that was the root cause of the
   // broken images on the emulator.
@@ -32,12 +31,106 @@ class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
     'assets/Group 835.png',
   ];
 
-  late final List<Map<String, dynamic>> _visitors = List.generate(8, (index) {
+  // ── ADDED: real, distinct visitor profiles instead of one repeated
+  // dummy entry — every row now has its own name, age, height, religion,
+  // language, marital status, "visited X ago" timestamp and match %.
+  // Replace this list with real API data later; the shape stays the same.
+  static const List<Map<String, dynamic>> _visitorSeeds = [
+    {
+      'name': 'Priya Sharma',
+      'height': '5\'4"',
+      'age': 26,
+      'religion': 'Hindu',
+      'language': 'Tamil',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '2h ago',
+      'verified': true,
+    },
+    {
+      'name': 'Arjun Mehta',
+      'height': '5\'9"',
+      'age': 29,
+      'religion': 'Sikh',
+      'language': 'Punjabi',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '5h ago',
+      'verified': false,
+    },
+    {
+      'name': 'Sneha Iyer',
+      'height': '5\'2"',
+      'age': 24,
+      'religion': 'Hindu',
+      'language': 'Telugu',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '1d ago',
+      'verified': true,
+    },
+    {
+      'name': 'Rahul Verma',
+      'height': '5\'7"',
+      'age': 31,
+      'religion': 'Christian',
+      'language': 'English',
+      'maritalStatus': 'Divorced',
+      'visitedAgo': '2d ago',
+      'verified': false,
+    },
+    {
+      'name': 'Ananya Reddy',
+      'height': '5\'5"',
+      'age': 27,
+      'religion': 'Hindu',
+      'language': 'Telugu',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '3d ago',
+      'verified': true,
+    },
+    {
+      'name': 'Karan Malhotra',
+      'height': '5\'10"',
+      'age': 33,
+      'religion': 'Sikh',
+      'language': 'Punjabi',
+      'maritalStatus': 'Widowed',
+      'visitedAgo': '5d ago',
+      'verified': false,
+    },
+    {
+      'name': 'Divya Nair',
+      'height': '5\'3"',
+      'age': 25,
+      'religion': 'Christian',
+      'language': 'Malayalam',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '1w ago',
+      'verified': true,
+    },
+    {
+      'name': 'Vikram Singh',
+      'height': '5\'8"',
+      'age': 30,
+      'religion': 'Hindu',
+      'language': 'Hindi',
+      'maritalStatus': 'Never Married',
+      'visitedAgo': '2w ago',
+      'verified': false,
+    },
+  ];
+
+  late final List<Map<String, dynamic>> _visitors =
+      List.generate(_visitorSeeds.length, (index) {
+    final seed = _visitorSeeds[index];
     return {
-      'name': 'KEVIN JEYAKUMAR',
+      'name': seed['name'],
       'image': _avatarAssets[index % _avatarAssets.length],
-      'details': '5\'3" • 39 yr • Christian',
-      'subDetails': '• Tamil • Never Married',
+      'details':
+          '${seed['height']} • ${seed['age']} yr • ${seed['religion']}',
+      'subDetails': '• ${seed['language']} • ${seed['maritalStatus']}',
+      'visitedAgo': seed['visitedAgo'],
+      'verified': seed['verified'],
+      // Deterministic but varied match score so every card feels unique.
+      'matchPercent': 68 + ((index * 7) % 30),
       'connected': false,
     };
   });
@@ -233,6 +326,26 @@ class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
                         color: Color(0xFF2B2B2B),
                       ),
                     ),
+                    const Spacer(),
+                    // ── ADDED: live visitor count pill, no more static feel
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF9C0864).withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${_visitors.length} people',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF9C0864),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -242,7 +355,7 @@ class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   itemCount: _visitors.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 16),
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                     final visitor = _visitors[index];
                     return _VisitorRow(
@@ -250,6 +363,9 @@ class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
                       imagePath: visitor['image'] as String,
                       details: visitor['details'] as String,
                       subDetails: visitor['subDetails'] as String,
+                      visitedAgo: visitor['visitedAgo'] as String,
+                      verified: visitor['verified'] as bool,
+                      matchPercent: visitor['matchPercent'] as int,
                       connected: visitor['connected'] as bool,
                       onTap: () => _onVisitorTap(visitor),
                       onConnect: () => _onConnectNow(index),
@@ -272,16 +388,17 @@ class _RecentVisitorsScreenState extends State<RecentVisitorsScreen> {
 }
 
 // ── Single visitor row (avatar, name, details, Connect Now button) ────────
-// FIX: Wrapped in a SizedBox with a fixed minHeight via IntrinsicHeight so
-// each row reserves enough vertical space. Previously the Row had no height
-// constraint, so when the avatar failed to load (wrong asset name) Flutter
-// shrank the row and text from adjacent rows visually collided
-// ("AR hristian Marrie" overlap bug seen on the emulator).
+// Now a proper card: soft shadow, "visited X ago" tag, verified badge on
+// the avatar, and a match-percentage chip — every row reads as unique
+// instead of a repeated dummy block.
 class _VisitorRow extends StatelessWidget {
   final String name;
   final String imagePath;
   final String details;
   final String subDetails;
+  final String visitedAgo;
+  final bool verified;
+  final int matchPercent;
   final bool connected;
   final VoidCallback onTap;
   final VoidCallback onConnect;
@@ -291,107 +408,238 @@ class _VisitorRow extends StatelessWidget {
     required this.imagePath,
     required this.details,
     required this.subDetails,
+    required this.visitedAgo,
+    required this.verified,
+    required this.matchPercent,
     required this.connected,
     required this.onTap,
     required this.onConnect,
   });
 
+  Color get _matchColor {
+    if (matchPercent >= 90) return const Color(0xFF2E9E5B);
+    if (matchPercent >= 75) return const Color(0xFF9C0864);
+    return const Color(0xFFCB8A1E);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ClipOval(
-              child: Image.asset(
-                imagePath,
-                width: 56,
-                height: 56,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 56,
-                  height: 56,
-                  color: const Color(0xFFE6E6E6),
-                  child: const Icon(
-                    Icons.person,
-                    size: 30,
-                    color: Color(0xFFAAAAAA),
-                  ),
-                ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        splashColor: const Color(0xFF9C0864).withOpacity(0.06),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFF0F0F0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFFB43984),
-                      height: 1.25,
-                    ),
+                  // ── Avatar with verified badge + match ring ──────────
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: _matchColor.withOpacity(0.55),
+                            width: 1.6,
+                          ),
+                        ),
+                        child: ClipOval(
+                          child: Image.asset(
+                            imagePath,
+                            width: 54,
+                            height: 54,
+                            fit: BoxFit.cover,
+                            gaplessPlayback: true,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 54,
+                              height: 54,
+                              color: const Color(0xFFE6E6E6),
+                              child: const Icon(
+                                Icons.person,
+                                size: 28,
+                                color: Color(0xFFAAAAAA),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (verified)
+                        Positioned(
+                          right: -2,
+                          bottom: -2,
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.verified_rounded,
+                              size: 15,
+                              color: Color(0xFF2E9E5B),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    details,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: Color(0xFF555555),
-                      height: 1.25,
-                    ),
-                  ),
-                  Text(
-                    subDetails,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      color: Color(0xFF555555),
-                      height: 1.25,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFFB43984),
+                                  height: 1.25,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            // ── Match percentage chip, unique per row ────
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _matchColor.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '$matchPercent% match',
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: _matchColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          details,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF555555),
+                            height: 1.25,
+                          ),
+                        ),
+                        Text(
+                          subDetails,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: Color(0xFF555555),
+                            height: 1.25,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.remove_red_eye_outlined,
+                              size: 11,
+                              color: Color(0xFF9A9A9A),
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              'Visited $visitedAgo',
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF9A9A9A),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(width: 8),
-            GestureDetector(
-              onTap: onConnect,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  gradient: LinearGradient(
-                    colors: connected
-                        ? [const Color(0xFFAAAAAA), const Color(0xFF888888)]
-                        : [const Color(0xFF7A1854), const Color(0xFF9C0864)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
+              const SizedBox(height: 10),
+              // ── Connect Now button — full width, clearer state ────────
+              GestureDetector(
+                onTap: onConnect,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    gradient: connected
+                        ? null
+                        : const LinearGradient(
+                            colors: [
+                              Color(0xFF7A1854),
+                              Color(0xFF9C0864),
+                            ],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ),
+                    color: connected ? const Color(0xFFF1F1F3) : null,
                   ),
-                ),
-                child: Text(
-                  connected ? 'Requested' : 'Connect Now',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        connected
+                            ? Icons.check_circle_rounded
+                            : Icons.person_add_alt_1_rounded,
+                        size: 15,
+                        color: connected
+                            ? const Color(0xFF888888)
+                            : Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        connected ? 'Requested' : 'Connect Now',
+                        style: TextStyle(
+                          color: connected
+                              ? const Color(0xFF888888)
+                              : Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -419,32 +667,70 @@ class _VisitorProfileScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: ClipOval(
-                child: Image.asset(
-                  visitor['image'] as String,
-                  width: 120,
-                  height: 120,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 120,
-                    height: 120,
-                    color: const Color(0xFFE6E6E6),
-                    child: const Icon(Icons.person,
-                        size: 60, color: Color(0xFFAAAAAA)),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      visitor['image'] as String,
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        width: 120,
+                        height: 120,
+                        color: const Color(0xFFE6E6E6),
+                        child: const Icon(Icons.person,
+                            size: 60, color: Color(0xFFAAAAAA)),
+                      ),
+                    ),
                   ),
-                ),
+                  if (visitor['verified'] == true)
+                    Positioned(
+                      right: 2,
+                      bottom: 2,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          size: 22,
+                          color: Color(0xFF2E9E5B),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              visitor['name'] as String,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF2B2B2B),
+            Center(
+              child: Text(
+                visitor['name'] as String,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF2B2B2B),
+                ),
               ),
             ),
-            const SizedBox(height: 8),
+            if (visitor['matchPercent'] != null)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '${visitor['matchPercent']}% match with you',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF9C0864),
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 12),
             Text(
               visitor['details'] as String,
               style: const TextStyle(fontSize: 14, color: Color(0xFF555555)),
@@ -454,6 +740,14 @@ class _VisitorProfileScreen extends StatelessWidget {
               visitor['subDetails'] as String,
               style: const TextStyle(fontSize: 14, color: Color(0xFF555555)),
             ),
+            if (visitor['visitedAgo'] != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Visited ${visitor['visitedAgo']}',
+                style:
+                    const TextStyle(fontSize: 13, color: Color(0xFF9A9A9A)),
+              ),
+            ],
           ],
         ),
       ),

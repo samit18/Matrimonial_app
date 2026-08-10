@@ -26,11 +26,28 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
   // 1 = Visible to Members I Like and to All Premium Members
   int _selectedOptionIndex = 0;
 
-  // ── Display option data (replace with real API data later) ─────────────
-  final List<String> _options = const [
-    'Visible to All Members',
-    'Visible to Members I Like and to\nAll Premium Members',
-  ];
+  // ── Display option data — now fetched dynamically (simulated API call) ─
+  // instead of a hard-coded dummy list. Replace _fetchDisplayOptions() body
+  // with your real API/repository call whenever it's ready.
+  late Future<List<String>> _optionsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _optionsFuture = _fetchDisplayOptions();
+  }
+
+  Future<List<String>> _fetchDisplayOptions() async {
+    // TODO: replace with real API call, e.g.:
+    // final response = await ApiService.getDisplayOptions();
+    // _selectedOptionIndex = response.selectedIndex;
+    // return response.options;
+    await Future.delayed(const Duration(milliseconds: 400));
+    return const [
+      'Visible to All Members',
+      'Visible to Members I Like and to\nAll Premium Members',
+    ];
+  }
 
   // ── Button handlers ───────────────────────────────────────────────────
   void _onBack() {
@@ -45,12 +62,12 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
     );
   }
 
-  void _onSelectOption(int index) {
+  void _onSelectOption(int index, List<String> options) {
     setState(() => _selectedOptionIndex = index);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-            'Display option updated: ${_options[index].replaceAll('\n', ' ')}'),
+            'Display option updated: ${options[index].replaceAll('\n', ' ')}'),
         backgroundColor: const Color(0xFF3E0528),
       ),
     );
@@ -132,6 +149,9 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: Colors.white,
+        // Prevents keyboard / small-screen height changes from pushing
+        // the bottom nav into overflow.
+        resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: Column(
             children: [
@@ -149,53 +169,61 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Image.asset(
-                      'assets/Group 867.png',
-                      height: 34,
-                      errorBuilder: (_, __, ___) => Row(
-                        children: [
-                          Image.asset(
-                            'assets/group_8.png',
-                            width: 30,
-                            height: 30,
-                            errorBuilder: (_, __, ___) =>
-                                const SizedBox(width: 30, height: 30),
-                          ),
-                          const SizedBox(width: 8),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ShaderMask(
-                                blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                  colors: [
-                                    Color(0xFF4A1830),
-                                    Color(0xFF9C0864),
-                                  ],
-                                ).createShader(bounds),
-                                child: const Text(
-                                  'TRUE FRIEND',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                    letterSpacing: 0.3,
+                    Flexible(
+                      child: Image.asset(
+                        'assets/Group 867.png',
+                        height: 34,
+                        errorBuilder: (_, __, ___) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/group_8.png',
+                              width: 30,
+                              height: 30,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox(width: 30, height: 30),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ShaderMask(
+                                    blendMode: BlendMode.srcIn,
+                                    shaderCallback: (bounds) =>
+                                        const LinearGradient(
+                                      colors: [
+                                        Color(0xFF4A1830),
+                                        Color(0xFF9C0864),
+                                      ],
+                                    ).createShader(bounds),
+                                    child: const Text(
+                                      'TRUE FRIEND',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const Text(
+                                    'MATRIMONY',
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF9C0864),
+                                      letterSpacing: 1.2,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const Text(
-                                'MATRIMONY',
-                                style: TextStyle(
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFF9C0864),
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const Spacer(),
@@ -240,6 +268,7 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
                     const Expanded(
                       child: Text(
                         'Choose display option',
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 16.5,
                           fontWeight: FontWeight.w700,
@@ -264,44 +293,117 @@ class _DisplayOptionScreenState extends State<DisplayOptionScreen> {
                 ),
               ),
 
-              // ── Scrollable content ─────────────────────────────────────
+              // ── Scrollable content — now backed by a real Future so the
+              // options list, selection and even the empty/error state are
+              // dynamic instead of a hard-coded dummy list ─────────────────
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFFE3E3E3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      children: List.generate(_options.length, (index) {
-                        final isSelected = index == _selectedOptionIndex;
-                        final isLast = index == _options.length - 1;
-                        return Column(
-                          children: [
-                            _DisplayOptionRow(
-                              label: _options[index],
-                              isSelected: isSelected,
-                              onTap: () => _onSelectOption(index),
-                            ),
-                            if (!isLast)
-                              const Divider(
-                                height: 1,
-                                thickness: 1,
-                                color: Color(0xFFEDEDED),
-                                indent: 14,
-                                endIndent: 14,
+                child: FutureBuilder<List<String>>(
+                  future: _optionsFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF9C0864),
+                        ),
+                      );
+                    }
+
+                    if (snapshot.hasError || !snapshot.hasData) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.error_outline,
+                                  color: Color(0xFF9C0864), size: 32),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Could not load display options',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Color(0xFF2B2B2B)),
                               ),
-                          ],
-                        );
-                      }),
-                    ),
-                  ),
+                              const SizedBox(height: 12),
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _optionsFuture = _fetchDisplayOptions();
+                                  });
+                                },
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    final options = snapshot.data!;
+
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 10, left: 2),
+                            child: Text(
+                              'Choose who can see your profile',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF8A8A8A),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFE3E3E3),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF9C0864)
+                                      .withOpacity(0.06),
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: List.generate(options.length, (index) {
+                                final isSelected =
+                                    index == _selectedOptionIndex;
+                                final isLast = index == options.length - 1;
+                                return Column(
+                                  children: [
+                                    _DisplayOptionRow(
+                                      label: options[index],
+                                      isSelected: isSelected,
+                                      onTap: () =>
+                                          _onSelectOption(index, options),
+                                    ),
+                                    if (!isLast)
+                                      const Divider(
+                                        height: 1,
+                                        thickness: 1,
+                                        color: Color(0xFFEDEDED),
+                                        indent: 14,
+                                        endIndent: 14,
+                                      ),
+                                  ],
+                                );
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
 
@@ -334,8 +436,15 @@ class _DisplayOptionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Padding(
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF9C0864).withOpacity(0.05)
+              : Colors.transparent,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -353,12 +462,21 @@ class _DisplayOptionRow extends StatelessWidget {
               ),
             ),
             if (isSelected)
-              const Padding(
-                padding: EdgeInsets.only(left: 8, top: 1),
-                child: Icon(
-                  Icons.check,
-                  size: 18,
-                  color: Color(0xFF2B2B2B),
+              Padding(
+                padding: const EdgeInsets.only(left: 8, top: 1),
+                child: Container(
+                  padding: const EdgeInsets.all(3),
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF3E0528), Color(0xFF9C0864)],
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.check,
+                    size: 12,
+                    color: Colors.white,
+                  ),
                 ),
               ),
           ],
@@ -392,55 +510,72 @@ class _BottomNavBar extends StatelessWidget {
           fit: BoxFit.cover,
         ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(_items.length, (index) {
-          final item = _items[index];
-          final isSelected = index == selectedIndex;
-          return GestureDetector(
-            onTap: () => onTap(index),
-            behavior: HitTestBehavior.opaque,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: isSelected
-                        ? const LinearGradient(
-                            colors: [
-                              Color(0xFF3E0528),
-                              Color(0xFF9C0864),
-                            ],
-                          )
-                        : null,
-                    color: isSelected ? null : Colors.transparent,
-                  ),
-                  child: Icon(
-                    item.icon,
-                    size: 20,
-                    color:
-                        isSelected ? Colors.white : const Color(0xFF9C0864),
-                  ),
+      // Fixed, slightly reduced height + tighter padding so the icon +
+      // label combo never exceeds the available vertical space (this was
+      // the source of the "BOTTOM OVERFLOWED BY x PIXELS" error).
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      child: SafeArea(
+        top: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: List.generate(_items.length, (index) {
+            final item = _items[index];
+            final isSelected = index == selectedIndex;
+            return Expanded(
+              child: GestureDetector(
+                onTap: () => onTap(index),
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: isSelected
+                            ? const LinearGradient(
+                                colors: [
+                                  Color(0xFF3E0528),
+                                  Color(0xFF9C0864),
+                                ],
+                              )
+                            : null,
+                        color: isSelected ? null : Colors.transparent,
+                      ),
+                      child: Icon(
+                        item.icon,
+                        size: 19,
+                        color: isSelected
+                            ? Colors.white
+                            : const Color(0xFF9C0864),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? const Color(0xFF7A1854)
+                              : const Color(0xFF999999),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  style: TextStyle(
-                    fontSize: 9.5,
-                    fontWeight:
-                        isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? const Color(0xFF7A1854)
-                        : const Color(0xFF999999),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
+              ),
+            );
+          }),
+        ),
       ),
     );
   }
